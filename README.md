@@ -1,21 +1,29 @@
-# 🎨 Terminal Theme Plugin - Pastel Edition
+# 🎨 Terminal Theme Plugin - Multi-Theme Edition
 
-A beautiful terminal theme plugin that provides colorful syntax highlighting for command structures using gorgeous pastel colors. Transform your terminal experience with intelligent command highlighting that shows the structure of each command with distinct colors for options, paths, and arguments.
+A beautiful terminal theme plugin that provides colorful syntax highlighting for command structures with multiple theme options. Transform your terminal experience with intelligent command highlighting that shows the structure of each command with distinct colors for options, paths, and arguments.
+
+**Available Themes:**
+- 🌸 **Pastel** - Soft, easy-on-the-eyes pastel colors (default)
+- 👑 **M365Princess** - Bright, vibrant M365Princess-inspired colors
 
 ## ✨ Features
 
-- **🌈 Pastel Color Scheme**: Beautiful soft colors that are easy on the eyes
+- **🎭 Multiple Themes**: Choose between Pastel and M365Princess styles
+- **🌈 Beautiful Color Schemes**: 
+  - Pastel: Soft colors easy on the eyes
+  - M365Princess: Bright, vibrant colors for maximum impact
 - **🔍 Command Structure Highlighting**: Intelligently highlights different parts of commands:
-  - Commands in bright colors
-  - Options in pastel green with background blocks
-  - Paths in pastel yellow with background blocks  
-  - Arguments in various pastel shades
+  - Commands in theme-appropriate bright colors
+  - Options with colorful background blocks
+  - Paths with distinct highlighting
+  - Arguments in complementary shades
 - **📚 Command-Specific Highlighting**: Special highlighting for popular commands:
   - `ls`, `cd`, `cp`, `mv`
   - `grep`, `find`, `git`
   - Generic highlighting for any other command
 - **📖 Structure Guides**: Visual guides showing command syntax structure
 - **🐚 Shell Integration**: Works with bash and zsh
+- **🔄 Theme Switching**: Easy runtime theme switching
 - **🎯 Easy Installation**: One-command installation script
 
 ## 🎥 Preview
@@ -56,9 +64,14 @@ ls -la /home/user
 # Show welcome and help
 theme
 
-# Highlight any command
+# Highlight any command (uses current theme)
 highlight_cmd "ls -la /home/user"
 hl "git commit -m 'Add feature'"  # Short alias
+
+# Theme switching
+theme_switch pastel              # Switch to pastel theme
+theme_switch m365princess        # Switch to M365Princess theme
+switch_theme pastel              # Short alias
 
 # Show command structure guide
 cmd_guide ls
@@ -66,6 +79,12 @@ guide git  # Short alias
 
 # Show demonstration of all features
 theme demo
+theme_demo                       # Alternative
+
+# Direct theme usage (without installation)
+python3 terminal-theme-plugin.py --theme=pastel highlight "command"
+python3 terminal-theme-plugin.py --theme=m365princess demo
+python3 terminal-theme-plugin.py themes  # List available themes
 ```
 
 ### Command Examples
@@ -98,15 +117,23 @@ docker run -it ubuntu:latest   # Any command gets intelligent highlighting
 npm install --save package     # Options and arguments are color-coded
 ```
 
-## 🎨 Color Scheme
+## 🎨 Color Schemes
 
-The plugin uses a carefully selected pastel color palette:
-
+### Pastel Theme (Default)
+Carefully selected soft colors easy on the eyes:
 - **Commands**: Bright blue, pink, green, yellow, purple
 - **Options**: Pastel green with soft background blocks
 - **Paths**: Pastel yellow with soft background blocks  
 - **Arguments**: Pastel cyan, orange, lavender
 - **Backgrounds**: Soft pastel blocks for better visibility
+
+### M365Princess Theme
+Bright, vibrant colors inspired by the popular M365Princess oh-my-posh theme:
+- **Commands**: Hot pink with white text
+- **Options**: Bright purple with white text
+- **Paths**: Bright yellow with dark text
+- **Arguments**: Bright teal with white text
+- **Style**: High-contrast blocks for maximum visual impact
 
 ## 📁 Project Structure
 

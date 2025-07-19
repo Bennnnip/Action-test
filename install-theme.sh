@@ -48,10 +48,26 @@ cat > "$PLUGIN_DIR/bash-integration.sh" << 'EOF'
 # Function to highlight commands
 highlight_cmd() {
     if [ $# -eq 0 ]; then
-        echo "Usage: highlight_cmd 'your command'"
+        echo "Usage: highlight_cmd 'your command' [--theme=pastel|m365princess]"
         return 1
     fi
-    python3 "$HOME/.terminal-theme-plugin/terminal-theme-plugin.py" highlight "$*"
+    local theme_arg=""
+    if [ -n "$TERMINAL_THEME_STYLE" ]; then
+        theme_arg="--theme=$TERMINAL_THEME_STYLE"
+    fi
+    python3 "$HOME/.terminal-theme-plugin/terminal-theme-plugin.py" $theme_arg highlight "$*"
+}
+
+# Function to switch themes
+theme_switch() {
+    if [ $# -eq 0 ]; then
+        echo "Usage: theme_switch <pastel|m365princess>"
+        echo "Current theme: ${TERMINAL_THEME_STYLE:-pastel}"
+        return 1
+    fi
+    export TERMINAL_THEME_STYLE="$1"
+    echo "Theme switched to: $1"
+    echo "Add 'export TERMINAL_THEME_STYLE=\"$1\"' to your shell config to make it permanent"
 }
 
 # Function to show command structure guide
@@ -60,12 +76,20 @@ cmd_guide() {
         echo "Usage: cmd_guide <command>"
         return 1
     fi
-    python3 "$HOME/.terminal-theme-plugin/terminal-theme-plugin.py" guide "$1"
+    local theme_arg=""
+    if [ -n "$TERMINAL_THEME_STYLE" ]; then
+        theme_arg="--theme=$TERMINAL_THEME_STYLE"
+    fi
+    python3 "$HOME/.terminal-theme-plugin/terminal-theme-plugin.py" $theme_arg guide "$1"
 }
 
 # Function to show demo
 theme_demo() {
-    python3 "$HOME/.terminal-theme-plugin/terminal-theme-plugin.py" demo
+    local theme_arg=""
+    if [ -n "$TERMINAL_THEME_STYLE" ]; then
+        theme_arg="--theme=$TERMINAL_THEME_STYLE"
+    fi
+    python3 "$HOME/.terminal-theme-plugin/terminal-theme-plugin.py" $theme_arg demo
 }
 
 # Enhanced prompt with colors

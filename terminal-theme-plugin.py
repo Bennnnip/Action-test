@@ -10,7 +10,7 @@ import os
 from typing import Dict, List, Tuple, Optional
 
 class PastelColors:
-    """Pastel color palette for terminal output"""
+    """Multi-theme color palette for terminal output"""
     
     # Reset
     RESET = '\033[0m'
@@ -37,12 +37,28 @@ class PastelColors:
     BG_PASTEL_BLUE = '\033[48;5;195m'
     BG_PASTEL_GREEN = '\033[48;5;194m'
     BG_PASTEL_YELLOW = '\033[48;5;230m'
+    
+    # M365Princess-inspired colors (bright and vibrant)
+    PRINCESS_PURPLE = '\033[38;5;129m'   # Bright purple (#c386f1)
+    PRINCESS_PINK = '\033[38;5;199m'     # Hot pink (#ff479c)
+    PRINCESS_YELLOW = '\033[38;5;226m'   # Bright yellow (#fffb38)
+    PRINCESS_GREEN = '\033[38;5;78m'     # Bright green (#6CA35E)
+    PRINCESS_TEAL = '\033[38;5;37m'      # Bright teal (#2e9599)
+    PRINCESS_RED = '\033[38;5;196m'      # Error red (#f1184c)
+    
+    # M365Princess background colors
+    BG_PRINCESS_PURPLE = '\033[48;5;129m'
+    BG_PRINCESS_PINK = '\033[48;5;199m'
+    BG_PRINCESS_YELLOW = '\033[48;5;226m'
+    BG_PRINCESS_GREEN = '\033[48;5;78m'
+    BG_PRINCESS_TEAL = '\033[48;5;37m'
 
 class CommandHighlighter:
     """Main class for highlighting terminal commands"""
     
-    def __init__(self):
+    def __init__(self, theme='pastel'):
         self.colors = PastelColors()
+        self.theme = theme
         self.command_patterns = self._init_command_patterns()
         
     def _init_command_patterns(self) -> Dict[str, Dict]:
@@ -102,6 +118,14 @@ class CommandHighlighter:
         if not command_line:
             return command_line
             
+        # Apply theme-specific highlighting
+        if self.theme == 'm365princess':
+            return self._highlight_m365_princess_style(command_line)
+        else:
+            return self._highlight_pastel_style(command_line)
+    
+    def _highlight_pastel_style(self, command_line: str) -> str:
+        """Original pastel highlighting style"""
         # Extract the base command
         base_command = command_line.split()[0] if command_line.split() else ""
         
@@ -110,6 +134,28 @@ class CommandHighlighter:
             return self._highlight_specific_command(command_line, base_command)
         else:
             return self._highlight_generic_command(command_line)
+    
+    def _highlight_m365_princess_style(self, command_line: str) -> str:
+        """M365Princess-inspired highlighting with bright colors"""
+        parts = command_line.split()
+        if not parts:
+            return command_line
+        
+        # Command in bright princess pink
+        highlighted = f"{self.colors.BG_PRINCESS_PINK}\033[38;5;255m{parts[0]}{self.colors.RESET}"
+        
+        for part in parts[1:]:
+            if part.startswith('-'):
+                # Options in bright purple
+                highlighted += f" {self.colors.BG_PRINCESS_PURPLE}\033[38;5;255m{part}{self.colors.RESET}"
+            elif part.startswith('/') or '/' in part:
+                # Paths in bright yellow
+                highlighted += f" {self.colors.BG_PRINCESS_YELLOW}\033[38;5;16m{part}{self.colors.RESET}"
+            else:
+                # Arguments in bright teal
+                highlighted += f" {self.colors.BG_PRINCESS_TEAL}\033[38;5;255m{part}{self.colors.RESET}"
+        
+        return highlighted
     
     def _highlight_specific_command(self, command_line: str, command: str) -> str:
         """Highlight specific known commands"""
@@ -291,31 +337,55 @@ Example: {self.highlight_command('git commit -m "Update feature"')}
 class TerminalThemePlugin:
     """Main plugin class"""
     
-    def __init__(self):
-        self.highlighter = CommandHighlighter()
+    def __init__(self, theme='pastel'):
+        self.theme = theme
+        self.highlighter = CommandHighlighter(theme)
         self.colors = PastelColors()
         
     def show_welcome(self):
         """Display welcome message with color samples"""
+        if self.theme == 'm365princess':
+            header_bg = self.colors.BG_PRINCESS_PINK
+            title = "🎨 Terminal Theme Plugin - M365Princess Edition 🎨"
+            info_color = self.colors.PRINCESS_TEAL
+            usage_color = self.colors.PRINCESS_GREEN
+        else:
+            header_bg = self.colors.BG_PASTEL_PINK
+            title = "🎨 Terminal Theme Plugin - Pastel Edition 🎨"
+            info_color = self.colors.PASTEL_BLUE
+            usage_color = self.colors.PASTEL_GREEN
+            
         print(f"""
-{self.colors.BG_PASTEL_PINK}                                                    {self.colors.RESET}
-{self.colors.BG_PASTEL_PINK}   🎨 Terminal Theme Plugin - Pastel Edition 🎨   {self.colors.RESET}
-{self.colors.BG_PASTEL_PINK}                                                    {self.colors.RESET}
+{header_bg}                                                    {self.colors.RESET}
+{header_bg}   {title}   {self.colors.RESET}
+{header_bg}                                                    {self.colors.RESET}
 
-{self.colors.PASTEL_BLUE}Available commands for highlighting:{self.colors.RESET}
+{info_color}Available commands for highlighting:{self.colors.RESET}
 • {self.colors.BRIGHT_BLUE}ls{self.colors.RESET}, {self.colors.BRIGHT_PINK}cd{self.colors.RESET}, {self.colors.BRIGHT_GREEN}cp{self.colors.RESET}, {self.colors.BRIGHT_GREEN}mv{self.colors.RESET}
 • {self.colors.BRIGHT_YELLOW}grep{self.colors.RESET}, {self.colors.BRIGHT_PURPLE}find{self.colors.RESET}, {self.colors.BRIGHT_PINK}git{self.colors.RESET}
 • Generic highlighting for other commands
 
-{self.colors.PASTEL_GREEN}Usage:{self.colors.RESET}
+{usage_color}Usage:{self.colors.RESET}
   python3 terminal-theme-plugin.py highlight "your command"
   python3 terminal-theme-plugin.py guide ls
   python3 terminal-theme-plugin.py demo
+  python3 terminal-theme-plugin.py --theme=m365princess demo
+
+{info_color}Available themes:{self.colors.RESET} pastel, m365princess
 """)
     
     def demo_mode(self):
         """Show demonstration of various command highlighting"""
-        print(f"\n{self.colors.BG_PASTEL_BLUE}📋 Command Highlighting Demo{self.colors.RESET}\n")
+        if self.theme == 'm365princess':
+            demo_bg = self.colors.BG_PRINCESS_YELLOW
+            prompt_color = self.colors.PRINCESS_PURPLE
+            end_color = self.colors.PRINCESS_GREEN
+        else:
+            demo_bg = self.colors.BG_PASTEL_BLUE
+            prompt_color = self.colors.PASTEL_PURPLE
+            end_color = self.colors.PASTEL_GREEN
+            
+        print(f"\n{demo_bg}📋 Command Highlighting Demo ({self.theme.title()} Theme){self.colors.RESET}\n")
         
         demo_commands = [
             "ls -la /home/user",
@@ -330,29 +400,50 @@ class TerminalThemePlugin:
         ]
         
         for cmd in demo_commands:
-            print(f"{self.colors.PASTEL_PURPLE}${self.colors.RESET} {self.highlighter.highlight_command(cmd)}")
+            print(f"{prompt_color}${self.colors.RESET} {self.highlighter.highlight_command(cmd)}")
         
-        print(f"\n{self.colors.PASTEL_GREEN}✨ Beautiful, isn't it?{self.colors.RESET}")
+        print(f"\n{end_color}✨ Beautiful, isn't it?{self.colors.RESET}")
 
 
 def main():
     """Main function"""
-    plugin = TerminalThemePlugin()
+    # Parse theme argument
+    theme = 'pastel'  # default
+    args = sys.argv[1:]
     
-    if len(sys.argv) == 1:
+    # Check for theme argument
+    theme_args = [arg for arg in args if arg.startswith('--theme=')]
+    if theme_args:
+        theme = theme_args[0].split('=')[1]
+        args = [arg for arg in args if not arg.startswith('--theme=')]
+    
+    plugin = TerminalThemePlugin(theme)
+    
+    if len(args) == 0:
         plugin.show_welcome()
         return
     
-    command = sys.argv[1].lower()
+    command = args[0].lower()
     
     if command == "demo":
         plugin.demo_mode()
-    elif command == "highlight" and len(sys.argv) > 2:
-        cmd_to_highlight = " ".join(sys.argv[2:])
+    elif command == "highlight" and len(args) > 1:
+        cmd_to_highlight = " ".join(args[1:])
         print(plugin.highlighter.highlight_command(cmd_to_highlight))
-    elif command == "guide" and len(sys.argv) > 2:
-        guide_cmd = sys.argv[2]
+    elif command == "guide" and len(args) > 1:
+        guide_cmd = args[1]
         print(plugin.highlighter.create_structure_guide(guide_cmd))
+    elif command == "themes":
+        print(f"""
+{plugin.colors.BRIGHT_BLUE}📋 Available Themes:{plugin.colors.RESET}
+
+{plugin.colors.PASTEL_GREEN}pastel{plugin.colors.RESET} - Soft, easy-on-the-eyes pastel colors (default)
+{plugin.colors.PRINCESS_PINK}m365princess{plugin.colors.RESET} - Bright, vibrant M365Princess-inspired colors
+
+{plugin.colors.PASTEL_BLUE}Usage:{plugin.colors.RESET}
+  python3 terminal-theme-plugin.py --theme=pastel demo
+  python3 terminal-theme-plugin.py --theme=m365princess highlight "git commit -m 'Update'"
+""")
     else:
         plugin.show_welcome()
 
